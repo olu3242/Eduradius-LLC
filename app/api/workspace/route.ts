@@ -2,6 +2,7 @@ import { requireOwner } from '../../../lib/server/access';
 import { crossSiteRejection, json, logEvent, readJson } from '../../../lib/server/http';
 import { MAX_WORKSPACE_BYTES, readWorkspace, writeWorkspace } from '../../../lib/server/workspace-store';
 import { importLegacyWorkflow, LEGACY_KEYS } from '../../../lib/server/workflow-store';
+import { validateNotices } from '../../../lib/procurement-validation';
 export const dynamic = 'force-dynamic';
 // Owner-only planning document (profile, codes, registrations, documents, site content).
 // Inquiries, opportunities and activity live in workflow tables: see /api/workflow.
@@ -22,6 +23,7 @@ export async function PUT(request: Request) {
  if(!data || typeof data!=='object' || Array.isArray(data) || !data.profile || !Array.isArray(data.codes) || !Array.isArray(data.documents) || typeof revision !== 'number' || !Number.isInteger(revision) || revision<0) return json({error:'Invalid workspace.'},400);
  // Workflow records are authoritative in their own tables; never re-create JSON copies.
  const document = { ...data };
+ if(Object.prototype.hasOwnProperty.call(document,'notices')){try{document.notices=validateNotices(document.notices)}catch(e){return json({error:e instanceof Error?e.message:'Invalid solicitation records'},400)}}
  for (const key of LEGACY_KEYS) delete document[key];
  const saved = await writeWorkspace(document, revision);
  if(!saved) return json({error:'This workspace changed in another tab. Export your edits, then reload before saving.'},409);
