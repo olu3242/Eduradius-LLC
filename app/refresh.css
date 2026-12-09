@@ -68,3 +68,17 @@
 .er-site .er-hero-proof svg{color:#527C86}
 @media(max-width:900px){.er-site .er-refresh-framework{grid-template-columns:1fr}.er-site .er-refresh-hero-visual,.er-site .er-refresh-hero-visual>img{min-height:320px}}
 @media(max-width:570px){.er-site .er-refresh-hero-visual,.er-site .er-refresh-hero-visual>img{min-height:250px}.er-site .er-refresh-hero-caption{font-size:8px}.er-site .er-refresh-carousel-stage figcaption{align-items:flex-start;flex-direction:column}}
+
+.er-site .er-refresh-about-photo{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding-block:32px}
+.er-site .er-refresh-about-photo img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px}
+.er-site .er-refresh-audience-card{display:grid;grid-template-columns:1.2fr 1fr;align-items:center;gap:32px;border:1px solid var(--er-line);background:var(--er-paper);border-radius:10px;overflow:hidden}
+.er-site .er-refresh-audience-card[hidden]{display:none}
+.er-site .er-refresh-audience-card img{width:100%;aspect-ratio:16/10;object-fit:cover}
+.er-site .er-refresh-audience-card>div{padding:24px}
+.er-site .er-refresh-audience-card>div>svg{color:#527C86;margin-bottom:12px}
+.er-site .er-refresh-audience-card h3{font-size:24px;margin-bottom:10px}
+.er-site .er-refresh-audience-card p{color:var(--er-copy)}
+.er-site .er-practice-card svg{transition:transform .2s}
+@media(prefers-reduced-motion:no-preference){.er-site .er-practice-card:hover svg{transform:translateY(-3px)}}
+@media(max-width:700px){.er-site .er-refresh-about-photo,.er-site .er-refresh-audience-card{grid-template-columns:1fr;gap:12px}}
+@media(prefers-reduced-motion:reduce){.er-site .er-practice-card svg{transition:none}}
