@@ -11,7 +11,7 @@ export function FrameworkCanvas() {
     <div className="er-canvas-heading"><span><span className="er-live-dot"/> THE EDURADIUS FRAMEWORK</span><span>01 — 04</span></div>
     <div className="er-orbit-map">
       <svg viewBox="0 0 500 320" aria-hidden="true" className="er-orbit-lines"><ellipse cx="250" cy="160" rx="151" ry="120"/><ellipse cx="250" cy="160" rx="207" ry="71" transform="rotate(-32 250 160)"/><path d="M92 75 L250 160 L410 79 M91 249 L250 160 L410 245"/><circle cx="250" cy="160" r="82"/></svg>
-      <div className="er-orbit-core"><img src="/brand/radius-v2/eduradius-symbol.svg" width="66" height="66" alt=""/><span>Human purpose.<br/><strong>Intelligent progress.</strong></span></div>
+      <div className="er-orbit-core"><img src="/brand/refresh-v2/eduradius-symbol.svg" width="66" height="66" alt=""/><span>Human purpose.<br/><strong>Intelligent progress.</strong></span></div>
       {practices.map((p, i) => <button key={p.label} className={`er-orbit-node er-node-${i} ${active === i ? 'is-active' : ''}`} aria-pressed={active === i} onMouseEnter={() => setActive(i)} onFocus={() => setActive(i)} onClick={() => setActive(i)} aria-controls="framework-preview"><span>0{i + 1}</span><p.icon size={18}/><strong>{p.label}</strong><ArrowUpRight size={13}/></button>)}
     </div>
     <div id="framework-preview" className="er-framework-preview" aria-live="polite">
