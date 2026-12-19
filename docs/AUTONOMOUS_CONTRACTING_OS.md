@@ -22,7 +22,7 @@ Use official source evidence; distinguish confirmed data from unknowns; escalate
 Proposed targets (not achieved): 10 qualified opportunities per week; 2–4 quality-reviewed proposals monthly; no missed deadlines or unauthorized commitments. Owner can revise numeric targets; revenue and awards remain owner-verified.
 
 ## Development commands
-`node --test tests/autonomous-contracting.test.mjs` (Node 24). Existing `pnpm test` includes this test file via glob; full existing dependency install, tsc, lint, build, worker and PostgreSQL regressions must run on the complete checkout before any merge or staging deployment.
+`node --test tests/autonomous-contracting.test.mjs` (Node 24). An additional `tests/autonomous-contracting-postgres.test.mjs` exercises the schema via the repository’s pinned PGlite dependency; not executed in this environment. Existing `pnpm test` includes both test files via glob; full existing dependency install, tsc, lint, build, worker and PostgreSQL regressions must run on the complete checkout before any merge or staging deployment.
 
 No dependency additions. The Node staging process uses existing locked `pg`. Set `CONTRACTING_OS_MODE=staging`, `CONTRACTING_OS_DB_CONFIRM` (approved dedicated Supabase ref), `CONTRACTING_OS_DATABASE_URL` (restricted role, verify-full TLS), `CONTRACTING_OS_SERVICE_TOKEN` (separate 32+ character secret), and run `node autonomous-contracting/start.mjs` only after approved schema provisioning. Default binds loopback; for remote integration use an authenticated TLS reverse proxy with request/rate limits. Keep service credential server-side. No browser key.
 
@@ -53,7 +53,7 @@ POST /api/autonomous-contracting with authenticated owner session / same-origin 
 | B17 | Existing owner/CSRF guards, isolated schema review, no public data API, authenticated service and audit; real RLS/advisors/role tests pending. |
 | B18 | Owner API bridge; ChatGPT Dot/Grok integration not provisioned. |
 | B19 | Disabled-by-default staged timer and queue; no hosted 24/7 worker. |
-| B20 | 19 local dedicated tests passed, including HTTP lifecycle and mock Postgres transaction. Full app integration, hosted tests, live PostgreSQL proof and staging certification blocked. |
+| B20 | 19 local dedicated tests passed, including HTTP lifecycle and mock Postgres transaction. PGlite schema/role test added for CI but not executed locally. Full app integration, hosted tests, live PostgreSQL proof and staging certification blocked. |
 
 GO for review and isolated development only. NO-GO for merge, pilot, live agents or production. No deployment or production infrastructure change performed.
 
