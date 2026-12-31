@@ -1,0 +1,33 @@
+name: EduRadius public production portfolio verification
+on:
+  push:
+    branches: ['verify/portfolio-live-20261231']
+permissions:
+  contents: read
+jobs:
+  read-only-production-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    env:
+      PORTFOLIO_BASELINE: ${{ runner.temp }}/eduradius-portfolio-public-baseline.json
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Capture pre-release public read baseline
+        run: node scripts/certify-portfolio-live.mjs baseline
+      - name: Install isolated Chromium harness
+        run: |
+          npm install --prefix "$RUNNER_TEMP/eduradius-portfolio-live-browser" --no-save --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/eduradius-portfolio-live-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Verify approved live release, desktop and mobile (read-only)
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/eduradius-portfolio-live-browser/node_modules/playwright/index.mjs" node scripts/certify-portfolio-live.mjs verify
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-live-certification
+          path: portfolio-live-certification
+          if-no-files-found: ignore
