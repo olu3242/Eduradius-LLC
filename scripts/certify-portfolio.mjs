@@ -32,7 +32,11 @@ try {
     // Site data may use a credential-free fallback; do not await unrelated network idleness.
     await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('/_next/')) && document.querySelector('[data-portfolio-product]') !== null);
     await page.waitForFunction(()=>document.querySelector('.er-connection')?.textContent?.includes('Retry connection'),{},{timeout:12000}).catch(()=>{});
-    assert.equal(await cards.count(),16);
+    assert.equal(await cards.count(),5);
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(x=>x.dataset.portfolioProduct)),['fido','cybergents','assurapay','i-way','foodify']);
+    assert.equal(await area.locator('.er-portfolio-stream-track span').count(),5);
+    assert.equal(await area.locator('[data-portfolio-count]').innerText(),'01 / 5');
+    assert.ok((await area.locator('.er-section-heading').innerText()).includes('Commercial availability is not implied.'));
     assert.equal(await page.locator('#er-portfolio-current').innerText(),'Fido');
     assert.equal(await area.getByRole('button',{name:'Pause product rotation'}).count(),0);
     assert.equal(await area.getByRole('button',{name:'Previous product'}).isDisabled(),true);
@@ -41,15 +45,21 @@ try {
     await area.getByRole('button',{name:'Previous product'}).click();
     await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Fido');
     await cards.last().click();
-    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='EduRadius Education Platform');
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Foodify AI');
     assert.equal(await area.getByRole('button',{name:'Next product'}).isDisabled(),true);
     assert.equal(await cards.last().getAttribute('aria-pressed'),'true');
+    assert.equal(await area.locator('[data-portfolio-count]').innerText(),'05 / 5');
+    assert.equal(await area.locator('.er-portfolio-grid .er-native-foodify').innerText(),'✿');
+    assert.equal(await area.locator('.er-portfolio-spotlight .er-native-foodify').innerText(),'✿');
     const loaded=await area.locator('img').evaluateAll(async images=>{
       images.forEach(img=>img.loading='eager');
       await Promise.all(images.map(img=>img.decode().catch(()=>null)));
-      return images.length>=10 && images.every(img=>img.complete && img.naturalWidth>0);
+      return images.length===4 && images.every(img=>img.complete && img.naturalWidth>0);
     });
     assert.equal(loaded,true,'original assets load');
+    for(const card of await cards.all()) await card.scrollIntoViewIfNeeded();
+    assert.ok(await cards.evaluateAll(items=>items.every(item=>getComputedStyle(item).animationName==='none')),'reduced motion');
+    await area.locator('.er-portfolio-grid').screenshot({path:'portfolio-certification/'+width+'-gallery-light.png'});
     const layout=await page.evaluate(()=>({
       pageWidth:document.documentElement.scrollWidth,
       viewport:window.innerWidth,
@@ -97,6 +107,14 @@ try {
   await page.mouse.move(0,0);
   await page.waitForFunction(previous=>document.querySelector('#er-portfolio-current')?.textContent!==previous,stopped,{timeout:12000});
   console.log('PASS automatic spotlight, pause and resume');
+  const gallery=page.locator('.er-portfolio-grid');
+  for (const card of await gallery.locator('[data-portfolio-product]').all()) await card.scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelectorAll('#portfolio .er-portfolio-card-revealed').length===5);
+  const delays=await gallery.locator('[data-portfolio-product]').evaluateAll(items=>items.map(item=>({delay:getComputedStyle(item).animationDelay,animation:getComputedStyle(item).animationName})));
+  assert.equal(new Set(delays.map(item=>item.delay)).size,5,'staggered cascade');
+  assert.ok(delays.every(item=>item.animation==='er-portfolio-reveal'),'reveal animations');
+  await gallery.screenshot({path:'portfolio-certification/cascade-gallery.png'});
+  console.log('PASS all five cascading card reveals and distinct staggered timings');
   await page.close();
 } finally {
   await browser?.close();
