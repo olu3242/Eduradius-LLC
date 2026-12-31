@@ -63,7 +63,7 @@ try {
     if(width<=390){
       await page.getByRole('button',{name:'Open navigation'}).click();
       await page.getByRole('navigation',{name:'Mobile navigation'}).getByRole('link',{name:'Portfolio'}).click();
-      assert.equal(await page.getByRole('navigation',{name:'Mobile navigation'}).count(),0);
+      await page.getByRole('navigation',{name:'Mobile navigation'}).waitFor({state:'hidden'});
     } else {
       const nav=page.getByRole('navigation',{name:'Main navigation'});
       if(await nav.isVisible()) await nav.getByRole('link',{name:'Portfolio'}).click();
@@ -71,6 +71,8 @@ try {
     await cards.first().click();
     await area.getByRole('button',{name:'Discuss this initiative'}).click();
     await page.locator('#contact').scrollIntoViewIfNeeded();
+    await page.locator('#contact').getByRole('button',{name:'Continue to your details'}).click();
+    await page.locator('#briefing-scope').waitFor();
     const context=await page.locator('#contact').evaluate(root=>root.innerText+' '+Array.from(root.querySelectorAll('input,textarea')).map(x=>x.value).join(' '));
     assert.ok(context.includes('Portfolio initiative: Fido'),'briefing scope');
     assert.deepEqual(errors,[]);
