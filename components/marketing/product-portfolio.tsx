@@ -16,9 +16,8 @@ const readServerMotionPreference = () => true;
 function ProductMark({ product, large = false }: { product: Initiative; large?: boolean }) {
   const [failed, setFailed] = useState(false);
   const brand = product.brand;
-  return <span className={`er-portfolio-mark${large ? ' er-portfolio-mark-large' : ''}`} data-brand={brand.kind === 'native' ? brand.mark : brand.kind} aria-hidden="true">
-    {brand.kind === 'image' && !failed ? <img src={brand.src} alt="" width={large ? 96 : 44} height={large ? 96 : 44} onError={() => setFailed(true)} loading="lazy"/> :
-      brand.kind === 'native' ? <span className="er-native-foodify">✿</span> :
+  return <span className={`er-portfolio-mark${large ? ' er-portfolio-mark-large' : ''}`} data-brand={brand.kind} aria-hidden="true">
+    {!failed ? <img src={brand.src} alt="" width={large ? 96 : 44} height={large ? 96 : 44} onError={() => setFailed(true)} loading="lazy"/> :
         <span className="er-portfolio-text-name">{product.name}</span>}
   </span>;
 }

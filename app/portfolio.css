@@ -17,8 +17,6 @@
 .er-portfolio-mark-large{width:130px;height:130px;border-radius:26px;padding:19px;box-shadow:0 14px 28px #172b4012}
 .er-portfolio-text-name{font-family:'Manrope',sans-serif;font-weight:750;font-size:13px;line-height:1.18;overflow-wrap:anywhere;color:var(--er-ink)}
 .er-portfolio-mark-large .er-portfolio-text-name{font-size:clamp(32px,4vw,54px);letter-spacing:-.05em;text-align:center;color:#172b40}
-.er-native-foodify{font-size:32px;color:#36835e;line-height:1}
-.er-portfolio-mark-large .er-native-foodify{font-size:76px}
 .er-portfolio-stage{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--er-line);border-radius:99px;padding:5px 9px;font-size:10px;font-weight:650;white-space:normal;line-height:1.25;color:var(--er-copy);max-width:100%;overflow-wrap:anywhere}
 .er-portfolio-stage::before{content:'';width:7px;height:7px;border-radius:50%;background:#8c9aa5;flex-shrink:0}
 .er-portfolio-stage[data-stage="In development"]::before{background:#527c86}

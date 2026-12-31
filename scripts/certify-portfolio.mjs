@@ -33,7 +33,7 @@ try {
     await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('/_next/')) && document.querySelector('[data-portfolio-product]') !== null);
     await page.waitForFunction(()=>document.querySelector('.er-connection')?.textContent?.includes('Retry connection'),{},{timeout:12000}).catch(()=>{});
     assert.equal(await cards.count(),5);
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(x=>x.dataset.portfolioProduct)),['fido','cybergents','assurapay','i-way','foodify']);
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(x=>x.dataset.portfolioProduct)),['fido','cybergents','assurapay','ziplogistics','revstax']);
     assert.equal(await area.locator('.er-portfolio-stream-track span').count(),5);
     assert.equal(await area.locator('[data-portfolio-count]').innerText(),'01 / 5');
     assert.ok((await area.locator('.er-section-heading').innerText()).includes('Commercial availability is not implied.'));
@@ -45,16 +45,17 @@ try {
     await area.getByRole('button',{name:'Previous product'}).click();
     await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Fido');
     await cards.last().click();
-    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Foodify AI');
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='RevStaX');
     assert.equal(await area.getByRole('button',{name:'Next product'}).isDisabled(),true);
     assert.equal(await cards.last().getAttribute('aria-pressed'),'true');
     assert.equal(await area.locator('[data-portfolio-count]').innerText(),'05 / 5');
-    assert.equal(await area.locator('.er-portfolio-grid .er-native-foodify').innerText(),'✿');
-    assert.equal(await area.locator('.er-portfolio-spotlight .er-native-foodify').innerText(),'✿');
+    assert.equal(await area.locator('.er-portfolio-spotlight img').getAttribute('src'),'/brand/portfolio/revstax.svg');
+    assert.equal(await area.locator('.er-portfolio-grid img').count(),5);
+    assert.deepEqual(await area.locator('.er-portfolio-grid img').evaluateAll(images=>images.map(img=>img.getAttribute('src'))),['/brand/portfolio/fido.png','/brand/portfolio/cybergents.svg','/brand/portfolio/assurapay.png','/brand/portfolio/ziplogistics.svg','/brand/portfolio/revstax.svg']);
     const loaded=await area.locator('img').evaluateAll(async images=>{
       images.forEach(img=>img.loading='eager');
       await Promise.all(images.map(img=>img.decode().catch(()=>null)));
-      return images.length===4 && images.every(img=>img.complete && img.naturalWidth>0);
+      return images.length===6 && images.every(img=>img.complete && img.naturalWidth>0);
     });
     assert.equal(loaded,true,'original assets load');
     for(const card of await cards.all()) await card.scrollIntoViewIfNeeded();
@@ -81,13 +82,15 @@ try {
       const nav=page.getByRole('navigation',{name:'Main navigation'});
       if(await nav.isVisible()) await nav.getByRole('link',{name:'Portfolio'}).click();
     }
-    await cards.first().click();
+    await cards.nth(3).click();
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Ziplogistics');
+    assert.equal(await area.locator('.er-portfolio-spotlight img').getAttribute('src'),'/brand/portfolio/ziplogistics.svg');
     await area.getByRole('button',{name:'Discuss this initiative'}).click();
     await page.locator('#contact').scrollIntoViewIfNeeded();
     await page.locator('#contact').getByRole('button',{name:'Continue to your details'}).click();
     await page.locator('#briefing-scope').waitFor();
     const context=await page.locator('#contact').evaluate(root=>root.innerText+' '+Array.from(root.querySelectorAll('input,textarea')).map(x=>x.value).join(' '));
-    assert.ok(context.includes('Portfolio initiative: Fido'),'briefing scope');
+    assert.ok(context.includes('Portfolio initiative: Ziplogistics'),'briefing scope');
     assert.deepEqual(errors,[]);
     console.log('PASS responsive / assets / manual controls / theme / navigation / briefing:',width,height);
     await page.close();

@@ -5,22 +5,21 @@ import { initiatives, STAGES, portfolioStep } from '../components/marketing/port
 
 test('exactly five approved initiatives have public-facing descriptions and stages', () => {
   assert.equal(initiatives.length, 5);
-  assert.deepEqual(initiatives.map(p => p.id), ['fido','cybergents','assurapay','i-way','foodify']);
-  assert.deepEqual(STAGES.map(stage => initiatives.filter(p => p.stage === stage).length), [2, 3]);
+  assert.deepEqual(initiatives.map(p => p.id), ['fido','cybergents','assurapay','ziplogistics','revstax']);
+  assert.deepEqual(STAGES.map(stage => initiatives.filter(p => p.stage === stage).length), [3, 2]);
   for (const p of initiatives) {
     assert.match(p.id, /^[a-z0-9-]+$/);
     assert.ok(p.name && p.sector && p.description && p.focus && STAGES.includes(p.stage));
   }
 });
-test('only the four approved local brand assets and the original Foodify mark are referenced', () => {
-  const marks = initiatives.flatMap(p => p.brand.kind === 'image' ? [p.brand.src] : []);
-  assert.deepEqual(marks, ['/brand/portfolio/fido.png','/brand/portfolio/cybergents.svg','/brand/portfolio/assurapay.png','/brand/portfolio/i-way.svg']);
+test('only the five approved local brand assets are referenced', () => {
+  const marks = initiatives.map(p => p.brand.src);
+  assert.deepEqual(marks, ['/brand/portfolio/fido.png','/brand/portfolio/cybergents.svg','/brand/portfolio/assurapay.png','/brand/portfolio/ziplogistics.svg','/brand/portfolio/revstax.svg']);
   for (const mark of marks) {
     assert.match(mark, /^\/brand\/(portfolio|refresh-v2)\/[a-z0-9.-]+\.(svg|png)$/);
     if (mark.startsWith('/brand/portfolio/')) assert.ok(existsSync(new URL('../public' + mark, import.meta.url)), mark);
   }
-  assert.deepEqual(readdirSync(new URL('../public/brand/portfolio/',import.meta.url)).sort(), ['assurapay.png','cybergents.svg','fido.png','i-way.svg']);
-  assert.deepEqual(initiatives.filter(p=>p.brand.kind==='native').map(p=>[p.id,p.brand.mark]), [['foodify','foodify']]);
+  assert.deepEqual(readdirSync(new URL('../public/brand/portfolio/',import.meta.url)).sort(), ['assurapay.png','cybergents.svg','fido.png','revstax.svg','ziplogistics.svg']);
 });
 test('spotlight clamps at both ends and moves deterministically', () => {
   assert.equal(portfolioStep(0, -1), 0);
