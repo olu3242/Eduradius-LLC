@@ -9,7 +9,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 18
     env:
-      PORTFOLIO_BASELINE: ${{ runner.temp }}/eduradius-portfolio-public-baseline.json
+      PORTFOLIO_BASELINE: /tmp/eduradius-portfolio-public-baseline.json
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
