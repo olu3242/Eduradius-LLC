@@ -24,21 +24,24 @@ try {
     const page = await browser.newPage({viewport:{width,height}, reducedMotion:'reduce'});
     const errors=[];
     page.on('pageerror', error=>errors.push(error.message));
-    await page.goto(origin+'/#portfolio', {waitUntil:'networkidle'});
+    await page.goto(origin+'/#portfolio', {waitUntil:'domcontentloaded',timeout:60000});
     const area=page.locator('#portfolio');
     const cards=area.locator('[data-portfolio-product]');
     await area.waitFor();
     await page.locator('#er-portfolio-current').waitFor();
+    // Site data may use a credential-free fallback; do not await unrelated network idleness.
+    await page.waitForFunction(()=>Array.from(document.scripts).some(s=>s.src.includes('/_next/')) && document.querySelector('[data-portfolio-product]') !== null);
+    await page.waitForFunction(()=>document.querySelector('.er-connection')?.textContent?.includes('Retry connection'),{},{timeout:12000}).catch(()=>{});
     assert.equal(await cards.count(),16);
     assert.equal(await page.locator('#er-portfolio-current').innerText(),'Fido');
     assert.equal(await area.getByRole('button',{name:'Pause product rotation'}).count(),0);
     assert.equal(await area.getByRole('button',{name:'Previous product'}).isDisabled(),true);
     await area.getByRole('button',{name:'Next product'}).click();
-    assert.equal(await page.locator('#er-portfolio-current').innerText(),'Cybergents');
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Cybergents');
     await area.getByRole('button',{name:'Previous product'}).click();
-    assert.equal(await page.locator('#er-portfolio-current').innerText(),'Fido');
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Fido');
     await cards.last().click();
-    assert.equal(await page.locator('#er-portfolio-current').innerText(),'EduRadius Education Platform');
+    await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='EduRadius Education Platform');
     assert.equal(await area.getByRole('button',{name:'Next product'}).isDisabled(),true);
     assert.equal(await cards.last().getAttribute('aria-pressed'),'true');
     const loaded=await area.locator('img').evaluateAll(async images=>{
@@ -80,7 +83,8 @@ try {
     await page.close();
   }
   const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference'});
-  await page.goto(origin+'/#portfolio',{waitUntil:'networkidle'});
+  await page.goto(origin+'/#portfolio',{waitUntil:'domcontentloaded',timeout:60000});
+  await page.getByRole('button',{name:'Pause product rotation'}).waitFor();
   await page.locator('.er-portfolio-spotlight').scrollIntoViewIfNeeded();
   await page.mouse.move(0,0);
   await page.waitForFunction(()=>document.querySelector('#er-portfolio-current')?.textContent==='Cybergents',{},{timeout:12000});
