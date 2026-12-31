@@ -10,12 +10,14 @@ import { Lifecycle } from '../components/marketing/lifecycle';
 import { ContractingCard, TeamingChecker } from '../components/marketing/contracting';
 import { IntakeWizard, type BriefingContext } from '../components/marketing/intake';
 import { Editorial } from '../components/marketing/editorial';
+import { ProductPortfolio } from '../components/marketing/product-portfolio';
 import { practices, sectors } from '../components/marketing/content';
 import { Sheet, SheetClose, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from '../components/ui/sheet';
 import './company.css';
 import './refresh.css';
+import './portfolio.css';
 const DEFAULT_HEADLINE = 'Make AI work. For your people. For your mission.';
-const links = [['About EduRadius', 'about'], ['Our approach', 'approach'], ['Teaming', 'teaming'], ['Insights', 'insights']];
+const links = [['About EduRadius', 'about'], ['Our approach', 'approach'], ['Portfolio', 'portfolio'], ['Teaming', 'teaming'], ['Insights', 'insights']];
 function SitePhoto({file,fallback,alt,loading='lazy'}: {file:string;fallback:string;alt:string;loading?:'lazy'|'eager'}) { return <img src={`/brand/site/${file}`} alt={alt} loading={loading} onError={event => {const img=event.currentTarget;if (!img.dataset.fallback) {img.dataset.fallback='1';img.src=fallback;}}}/>; }
 function Brand() { return <span className="er-brand"><img src="/brand/refresh-v2/eduradius-symbol.svg" alt="" width="32" height="32"/>EduRadius<small>LLC</small></span>; }
 export default function CompanySite() {
@@ -40,6 +42,7 @@ export default function CompanySite() {
       <section id="about-photo" className="er-container er-refresh-about-photo"><SitePhoto file="architecture-curved.webp" fallback="/brand/website-v3/infrastructure.jpg" alt="Curved contemporary architecture representing structured and adaptable solutions"/><div><span className="er-refresh-overline">Designed with purpose</span><p>Technology should support the people and mission behind every transformation.</p></div></section>
       <section id="about" className="er-section er-container er-about"><div><p className="er-eyebrow">01 / PURPOSE BEFORE POSSIBILITY</p><h2>Technology moves fast.<br/><em>Purpose keeps it<br/> on course.</em></h2><div className="er-about-signature"><span className="er-mini-symbol"><Compass size={24}/></span><p>A practical partner.<br/><strong>A connected perspective.</strong></p></div></div><div className="er-about-copy"><p className="er-lead">AI should serve the work that matters.<br/>And the people who make it happen.</p><p>{c.about}</p><div className="er-about-values"><div><ShieldCheck size={21}/><h3>Responsible by design.</h3><p>Clear decisions, appropriate oversight, and people at the center.</p></div><div><Layers size={21}/><h3>Practical from the start.</h3><p>Useful scope, clear ownership, and progress you can review.</p></div></div><p className="er-fine-print">{c.markets}</p></div></section>
       <section id="capabilities" tabIndex={-1} className="er-section er-capabilities"><div className="er-container"><div className="er-section-heading"><div><p className="er-eyebrow">02 / OUR CAPABILITIES</p><h2>From ambition<br/><em>to a practical next step.</em></h2></div><p>Four connected practices. A focused starting point.<br/>Explore the support your organization needs.</p></div><CapabilityExplorer descriptions={[c.practice0, c.practice1, c.practice2, c.practice3]} onRequest={i => request(practices[i].kind)}/></div></section>
+      <ProductPortfolio onRequest={name => request('Project briefing', 'Portfolio initiative: ' + name)}/>
       <section className="er-section er-container er-refresh-audiences" aria-labelledby="er-audiences-title"><div className="er-section-heading"><div><p className="er-eyebrow">BUILT FOR YOUR BUSINESS CONTEXT</p><h2 id="er-audiences-title">One approach.<br/><em>Different missions.</em></h2></div><p>Our services are tailored to the context, constraints, and goals of each organization.</p></div><div className="er-refresh-audience-grid" aria-roledescription="carousel" aria-label="Industries we serve">{[
 {file:'enterprise-boardroom.webp',fallback:'/brand/website-v3/enterprise.jpg',title:'Enterprise & strategy',summary:'Advisory, architecture, implementation and intelligent transformation.',sector:'Enterprise & small business',alt:'Refined executive boardroom in natural light'},
 {file:'smb-owner.webp',fallback:'/brand/website-v3/ai_strategy.jpg',title:'Small & medium businesses',summary:'Practical automation and improvements for everyday operations.',sector:'Enterprise & small business',alt:'Small business owner working at a laptop beside shipping boxes'},
@@ -57,3 +60,4 @@ export default function CompanySite() {
     <nav className="er-mobile-dock" aria-label="Quick actions"><button onClick={() => request()}>Request a briefing<ArrowUpRight size={17}/></button><a href="/workspace"><LockKeyhole size={15}/>Workspace</a></nav>
   </div></MotionConfig>;
 }
+

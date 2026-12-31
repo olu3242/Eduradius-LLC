@@ -1,0 +1,41 @@
+name: EduRadius portfolio staging certification
+on:
+  push:
+    branches: ['feature/portfolio-showcase-staging']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: eduradius-portfolio-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  portfolio-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: pnpm
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type checks and portfolio data
+        run: |
+          pnpm exec tsc --noEmit
+          node --test tests/portfolio.test.mjs
+      - name: Build Next.js with no database credentials
+        run: pnpm build:vercel
+      - name: Install isolated browser harness
+        run: |
+          npm install --prefix "$RUNNER_TEMP/eduradius-portfolio-browser" --no-save --ignore-scripts playwright@1.62.1
+          "$RUNNER_TEMP/eduradius-portfolio-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Desktop, tablet and mobile browser certification
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/eduradius-portfolio-browser/node_modules/playwright/index.mjs" node scripts/certify-portfolio.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: portfolio-certification
+          path: portfolio-certification
+          if-no-files-found: ignore
